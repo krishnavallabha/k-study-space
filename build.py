@@ -22,7 +22,7 @@ def js_files():
         if not os.path.isfile(os.path.join(d, 'course.js')):
             continue
         weeks = sorted((f for f in os.listdir(d) if re.fullmatch(r'w\d+\.js', f)), key=lambda f: int(f[1:-3]))
-        for f in ['course.js'] + weeks + ['pyq.js', 'extra.js']:
+        for f in ['course.js'] + weeks + ['pyq.js', 'pyq_et.js', 'extra.js']:
             if os.path.isfile(os.path.join(d, f)):
                 files.append(os.path.join(d, f))
     files += sorted(os.path.join(SRC, 'app', f) for f in os.listdir(os.path.join(SRC, 'app')) if f.endswith('.js'))

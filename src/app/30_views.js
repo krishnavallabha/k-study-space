@@ -144,8 +144,10 @@ const PRESETS = {
   week: { label: 'Week mock', n: 12, min: 20, src: ['PYQ', 'VARIATION', 'NEW', 'ASSIGNMENT'], diff: ['easy', 'moderate', 'hard'] },
   exam: { label: 'Exam mock', n: 25, min: 60, src: ['PYQ', 'VARIATION', 'NEW', 'ASSIGNMENT'], diff: ['easy', 'moderate', 'hard'] },
   cum: { label: 'Cumulative mock (all weeks)', n: 30, min: 75, src: ['PYQ', 'VARIATION', 'NEW', 'ASSIGNMENT'], diff: ['easy', 'moderate', 'hard'] },
-  spartan: { label: 'Spartan mock', n: 25, min: 60, src: ['PYQ', 'VARIATION', 'NEW'], diff: ['moderate', 'hard'], varShare: 0.5 }
+  spartan: { label: 'Spartan mock', n: 25, min: 60, src: ['PYQ', 'VARIATION', 'NEW'], diff: ['moderate', 'hard'], varShare: 0.5 },
+  paper: { label: 'Past-paper replay', n: 0, min: 120, src: ['PYQ'], diff: ['easy', 'moderate', 'hard'] }
 };
+const paperQs = (c, id) => c.qs.filter(q => q.src === 'PYQ' && q.paper === id).sort((a, b) => a.qno - b.qno);
 function drawPaper(o) {
   const c = CO();
   let pool = c.qs.filter(q => q.type !== 'short' && o.weeks.includes(q.week) && o.src.includes(q.src) && o.diff.includes(q.diff));
@@ -167,12 +169,13 @@ V.mock = prm => {
   const preset = f.preset || 'exam', p = PRESETS[preset];
   let h = `<div class="wrap"><div class="crumb">${link('', c.short)} › Mocks</div><h1>Timed mocks</h1><p class="muted small">Answers stay hidden until you submit. Every press of “Start” draws a fresh paper. Short self-graded questions are never in mocks. MSQs are all-or-nothing, as in the real paper.</p>`;
   h += `<div class="chips">${Object.entries(PRESETS).map(([k, v]) => `<a class="chip ${k === preset ? 'on' : ''}" href="#/${c.code}/mock?preset=${k}">${v.label}</a>`).join('')}</div>`;
+  if (preset === 'paper') h += M.box('exam', 'Past-paper replay', '<p>One real paper, every question in the original order, nothing else mixed in. Pick a paper you have not replayed yet.</p>');
   if (preset === 'spartan') h += M.box('exam', 'Spartan preset', '<p>Moderate and hard items only. About half the paper is harder-than-exam variations (changed numbers, negated stems, new scenarios, chained and counting items). Exam length. Scope: the exam selected on the home page.</p>');
   h += `<div class="panel"><div class="kv">
-    <b>Scope</b><span>${preset === 'week' ? `<select id="mkWeek">${c.weeks.map(w => `<option value="${w.n}" ${+f.week === w.n ? 'selected' : ''}>Week ${w.n} · ${w.title}</option>`).join('')}</select>` : preset === 'cum' ? 'All weeks' : `<select id="mkExam">${c.exams.map(e => `<option value="${e.id}" ${e.id === ex.id ? 'selected' : ''}>${e.label} (W${e.weeks.join(', ')})</option>`).join('')}</select>`}</span>
-    <b>Questions</b><span><input id="mkN" type="number" min="5" max="60" value="${p.n}" style="width:80px"></span>
+    <b>Scope</b><span>${preset === 'paper' ? `<select id="mkPaper">${Object.values(c.papers).filter(p => paperQs(c, p.id).length).sort((a, b) => (a.exam || '').localeCompare(b.exam || '') || b.id.localeCompare(a.id)).map(p => `<option value="${p.id}">${p.label} · ${paperQs(c, p.id).length} questions</option>`).join('')}</select>` : preset === 'week' ? `<select id="mkWeek">${c.weeks.map(w => `<option value="${w.n}" ${+f.week === w.n ? 'selected' : ''}>Week ${w.n} · ${w.title}</option>`).join('')}</select>` : preset === 'cum' ? 'All weeks' : `<select id="mkExam">${c.exams.map(e => `<option value="${e.id}" ${e.id === ex.id ? 'selected' : ''}>${e.label} (W${e.weeks.join(', ')})</option>`).join('')}</select>`}</span>
+    ${preset === 'paper' ? '' : `<b>Questions</b><span><input id="mkN" type="number" min="5" max="60" value="${p.n}" style="width:80px"></span>`}
     <b>Minutes</b><span><input id="mkMin" type="number" min="5" max="240" value="${p.min}" style="width:80px"> <span class="small muted">(your choice; the paper PDFs do not state the official duration)</span></span>
-    <b>Labels</b><span>${Object.keys(LABELS).map(s => `<label class="small"><input type="checkbox" class="mkSrc" value="${s}" ${p.src.includes(s) ? 'checked' : ''}> ${s}</label>`).join(' ')}</span>
+    ${preset === 'paper' ? '' : '<b>Labels</b><span>' + Object.keys(LABELS).map(s => `<label class="small"><input type="checkbox" class="mkSrc" value="${s}" ${p.src.includes(s) ? 'checked' : ''}> ${s}</label>`).join(' ') + '</span>'}
   </div><div class="row" style="margin-top:12px"><button class="btn" id="mkGo">Start ${p.label.toLowerCase()}</button></div></div>`;
   if (APP.P.mocks.length) h += `<h2>History</h2>` + M.table(['When', 'Mock', 'Score', '%'], APP.P.mocks.slice().reverse().slice(0, 15).map(m => [new Date(m.t).toLocaleString(), m.label, `${m.s}/${m.max}`, pct(m.s / m.max)]));
   return h + '</div>';
@@ -182,6 +185,7 @@ V.mockAfter = () => {
   const f = Object.fromEntries(new URLSearchParams(location.hash.split('?')[1] || '')), preset = f.preset || 'exam', p = PRESETS[preset];
   go.onclick = () => {
     const c = CO(); let weeks, label;
+    if (preset === 'paper') { const id = document.getElementById('mkPaper').value, qs = paperQs(c, id); if (!qs.length) { alert('No questions in this paper.'); return; } APP.mock = { label: 'Replay · ' + c.papers[id].label, qs: qs.map(q => q.id), resp: {}, end: Date.now() + (+document.getElementById('mkMin').value || p.min) * 60e3, start: Date.now() }; return render(); }
     if (preset === 'week') { const w = +document.getElementById('mkWeek').value; weeks = [w]; label = 'Week ' + w + ' mock'; }
     else if (preset === 'cum') { weeks = c.weeks.map(w => w.n); label = 'Cumulative mock'; }
     else { const e = c.exams.find(e => e.id === document.getElementById('mkExam').value); weeks = e.weeks; label = (preset === 'spartan' ? 'Spartan · ' : '') + e.label; }

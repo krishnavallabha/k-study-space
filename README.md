@@ -8,12 +8,13 @@ variations of those questions, timed mocks, and review tools.
 
 | Course | Weeks | Status |
 | --- | --- | --- |
-| Software Engineering (cs3001) | 1–8 | Done: 45 concepts, all 253 Quiz 2 past-paper questions mapped, 529 questions in total |
-| Strategies for Professional Growth (gn3001) | 1–8 | Done: 31 concepts, all 289 Quiz 1 and Quiz 2 past-paper questions mapped, 514 questions in total |
+| Software Engineering (cs3001) | 1–12 | Done: 59 concepts; 788 past-paper questions mapped (12 Quiz 2 papers, 19 end-term papers); 1150 questions in total |
+| Strategies for Professional Growth (gn3001) | 1–12 | Done: 39 concepts; 791 past-paper questions mapped (quiz and end-term papers); 1116 questions in total |
 
-The quiz syllabus for both courses is Weeks 1–8. The end-term option is a cumulative
-mock over the same weeks. No end-term past papers were provided, so nothing is labelled
-an end-term PYQ.
+Each course offers two exam scopes: the quiz (Weeks 1–8) and the end term (Weeks 1–12).
+Quiz and end-term papers are labelled separately; a quiz question is never labelled end-term.
+Weeks with no official content (Software Engineering Weeks 6 and 12) are shown as empty
+revision weeks rather than filled with invented material.
 
 ## What each week contains
 
@@ -25,7 +26,8 @@ an end-term PYQ.
 - **Computed keys.** Every numeric answer (COCOMO, risk exposure, critical path, velocity,
   cyclomatic complexity) is recomputed from its formula when the page loads. If any key
   disagrees with the maths, the page refuses to start.
-- **Mocks** per week, per exam, cumulative, and a hard "Spartan" preset; an error notebook,
+- **Mocks** per week, per exam, cumulative, a hard "Spartan" preset, and a past-paper replay
+  that serves one real paper in its original order; an error notebook,
   a Leitner review queue and a "what to study next" recommender.
 - **Honesty pages:** Sources & discrepancies (where the papers, notes and books disagree, and
   what the platform does) and QA & limitations (a live validator).
@@ -60,7 +62,8 @@ src/core/                   helpers, registries, calculators, validator
 src/courses/<code>/
     course.js               course header, exams, papers, PYQ families
     w1.js … wN.js           concepts, checkpoints, variations, glossary, flashcards per week
-    pyq.js                  mapped past-paper questions
+    pyq.js                  mapped quiz past-paper questions
+    pyq_et.js               mapped end-term past-paper questions and the latest quiz
     extra.js                formulas, comparison tables, revision sheets, sources, limitations
 src/app/                    views, router, progress storage
 scripts/check.js            command-line validator
@@ -74,7 +77,8 @@ scripts/check.js            command-line validator
 - **A course:** add a folder under `src/courses/` with a `course.js` that calls `COURSE({...})`.
   Course folders are discovered automatically.
 - **A past paper:** register it with `PAPER(...)` in `course.js` and add its questions with `PQ(...)`
-  in `pyq.js`. Every PYQ must have at least one variation or the checker fails.
+  in `pyq.js` (quiz) or `pyq_et.js` (end term; paper ids start with `ET` and need `endTerm: true`).
+  Every PYQ must have at least one variation or the checker fails.
 
 ## Rules the content follows
 
@@ -86,6 +90,4 @@ scripts/check.js            command-line validator
 
 ## Roadmap
 
-1. Strategies for Professional Growth, Weeks 1–8.
-2. Software Engineering Weeks 9–12 and the end-term syllabus.
-3. More courses as past papers become available.
+1. More courses as past papers become available.

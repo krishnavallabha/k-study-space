@@ -10,7 +10,7 @@ fs.readdirSync(path.join(SRC, 'courses')).sort().forEach(code => {
   const d = path.join(SRC, 'courses', code);
   if (!fs.existsSync(path.join(d, 'course.js'))) return;
   const weeks = fs.readdirSync(d).filter(f => /^w\d+\.js$/.test(f)).sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1)));
-  ['course.js', ...weeks, 'pyq.js', 'extra.js'].forEach(f => { if (fs.existsSync(path.join(d, f))) files.push(path.join(d, f)); });
+  ['course.js', ...weeks, 'pyq.js', 'pyq_et.js', 'extra.js'].forEach(f => { if (fs.existsSync(path.join(d, f))) files.push(path.join(d, f)); });
 });
 const ctx = { console }; vm.createContext(ctx);
 vm.runInContext(files.map(f => fs.readFileSync(f, 'utf8')).join('\n') + '\n;FINALIZE();this.__R = COURSE_ORDER.map(c => [c, VALIDATE(c)]);', ctx);

@@ -48,19 +48,20 @@ Q({ cp: 'dev-tools', type: 'short', diff: 'easy', q: 'Distinguish a development 
 
 /* ---------------- 7.2 VCS ---------------- */
 C({ id: 'vcs', week: 7, title: 'Version control and Git', pri: 'High', prereq: ['dev-tools'],
-  src: 'Revision notes W7 §7.2 · Study guide ch.7 §7.2 · PYQs 2024 T3 Q6, 2025 T1 Q21, 2025 T3 Q18, 2026 T1 Q19',
-  oneLine: 'A VCS tracks every change, keeps history, enables collaboration, rollback and branching. Git is distributed. git fetch downloads only; git pull = fetch + merge; git rebase master brings master’s commits into your branch with a clean history.',
+  src: 'Revision notes W7 §7.2 · Study guide ch.7 §7.2 · PYQs 2024 T3 Q6, 2025 T1 Q21, 2025 T3 Q18, 2026 T1 Q19, 2026 T3 Q33',
+  oneLine: 'A VCS tracks every change, keeps history, enables collaboration, rollback and branching. Git is distributed. Staged ≠ committed; git reset HEAD file unstages. git fetch downloads only; git pull = fetch + merge; git rebase master brings master’s commits into your branch with a clean history.',
   misShort: 'Saying git fetch merges into the current branch — only git pull does.',
   intu: R`<p>Twenty developers edit the same codebase. On Friday someone pushes a bug that crashes everything.</p>
 <p>Without version control: nobody knows what changed, or how to get back to Thursday’s working code.</p>
 <p>With version control: every change is a recorded commit, with author and time. You can see exactly who changed what, and roll back to the last stable version in seconds.</p>
 <p>Git adds branches: each person works on their own line of changes and merges when ready. Every developer holds a full copy of the history — it is <b>distributed</b>.</p>
 <p>The question: <b>which VCS feature or Git command does the scenario need?</b></p>`,
-  why: R`<ul><li>2024 T3 Q6: Git shares and maintains code versions (not Vim, Flask or VS Code).</li><li>2025 T1 Q21: pull = fetch + merge; fetch does not merge.</li><li>2025 T3 Q18: bring master’s changes into a feature branch → git rebase master.</li><li>2026 T1 Q19: revert to a stable version and find who made the change → version history tracking.</li></ul>`,
+  why: R`<ul><li>2024 T3 Q6: Git shares and maintains code versions (not Vim, Flask or VS Code).</li><li>2025 T1 Q21: pull = fetch + merge; fetch does not merge.</li><li>2025 T3 Q18: bring master’s changes into a feature branch → git rebase master.</li><li>2026 T1 Q19: revert to a stable version and find who made the change → version history tracking.</li><li>2026 T3 Q33 (this term): a staged file you do not want in the next commit → <code>git reset HEAD file</code>; staged is not yet committed.</li></ul>`,
   formal: M.def(M.lines([
     '<b>Version control system</b> — tracks and manages changes to code over time: history, collaboration, rollback, branching.',
     '<b>Centralised</b> (SVN): one central server. <b>Distributed</b> (Git): every developer has the full repository; works offline, fast, fault-tolerant.',
-    '<b>Git commands:</b> init (new repo); clone (copy a repo); add (stage); commit (snapshot); push (upload); <b>fetch</b> (download remote changes, no merge); <b>pull</b> (fetch + merge into the current branch); status; diff (compare versions); log (history); branch / checkout (create / switch); merge (combine, keeps history); <b>rebase</b> (replay your commits on top of another branch, cleaner history).',
+    '<b>Three states</b> — modified (changed in the working directory) → staged (marked for the next commit with <code>git add</code>) → committed (stored in the local repository). A staged file is <i>not</i> yet committed. <code>git reset HEAD &lt;file&gt;</code> unstages it and keeps your edits.',
+    '<b>Git commands:</b> init (new repo); clone (copy a repo); add (stage); reset HEAD &lt;file&gt; (unstage); commit (snapshot); push (upload); <b>fetch</b> (download remote changes, no merge); <b>pull</b> (fetch + merge into the current branch); status; diff (compare versions); log (history); branch / checkout (create / switch); merge (combine, keeps history); <b>rebase</b> (replay your commits on top of another branch, cleaner history).',
     '<b>GitHub</b> — online hosting for Git repositories, with access control, issues, task management, CI and wikis.']))
     + '<p><b>In words:</b> commit often, branch freely, fetch to look, pull to take, rebase to catch up cleanly.</p>',
   vis: M.flow(['clone', 'edit', 'add', 'commit', { t: 'push', hl: true }], { cap: 'The everyday Git workflow. pull / fetch bring others’ changes in; branch, merge and rebase manage parallel work.' })
@@ -76,8 +77,8 @@ C({ id: 'vcs', week: 7, title: 'Version control and Git', pri: 'High', prereq: [
   math: M.rule('<p><b>fetch = download only. pull = fetch + merge. merge = combine, keep history. rebase = replay on top, clean history. diff = compare. log = history.</b></p>')
     + M.why([['git fetch merges', 'it only downloads remote changes.'], ['Branching to identify the faulty author', 'history tracking records who changed what.'], ['VS Code to maintain versions', 'it is an IDE; Git is the VCS.']]),
   conn: R`<p><b>At work:</b> pull requests on GitHub, protected main branches and CI checks on every push.</p><p><b>Earlier:</b> configuration management is a project-manager responsibility (Week 4) — Git is its main tool.</p><p><b>Next:</b> when the build breaks, debugging starts.</p>`,
-  mis: M.ul(['Statement 2 (fetch merges) marked correct (2025 T1 Q21).', 'git pull origin feature1 for bringing master into a feature branch (2025 T3 Q18).', 'Branching for revert-and-blame (2026 T1 Q19).']),
-  exam: R`<p><b>Fast method:</b> match the verb — compare → diff; history → log; stage → add; take remote changes → pull; look without merging → fetch; catch up with master cleanly → rebase.</p>`
+  mis: M.ul(['Statement 2 (fetch merges) marked correct (2025 T1 Q21).', 'git pull origin feature1 for bringing master into a feature branch (2025 T3 Q18).', 'Branching for revert-and-blame (2026 T1 Q19).', '“git status shows the commit history” or “git push unstages a file” (2026 T3 Q33) — status shows the current state, log shows history, push uploads.']),
+  exam: R`<p><b>Fast method:</b> match the verb — compare → diff; history → log; current state → status; stage → add; unstage → reset HEAD &lt;file&gt;; take remote changes → pull; look without merging → fetch; catch up with master cleanly → rebase.</p>`
 });
 Q({ cp: 'vcs', type: 'mcq', diff: 'easy', q: 'Which command shows the differences between two versions of a file?', opts: ['git log', 'git diff', 'git status', 'git add'], ans: 1,
   why: ['History.', 'Correct.', 'Working-tree state.', 'Stages changes.'], sol: 'Compare → diff.' });
@@ -87,6 +88,9 @@ Q({ cp: 'vcs', type: 'msq', diff: 'moderate', q: 'Select ALL that are true.', op
   why: ['True.', 'True.', 'True.', 'False: it only updates remote-tracking references.'], sol: 'fetch never touches your working branch.' });
 Q({ cp: 'vcs', type: 'short', diff: 'easy', q: 'List the Git workflow from getting a repository to sharing a change, naming each command.',
   model: '<p><code>git clone &lt;url&gt;</code> to copy the repository → edit files → <code>git add &lt;files&gt;</code> to stage → <code>git commit -m "message"</code> to record a snapshot → <code>git push</code> to upload. Use <code>git pull</code> (fetch + merge) to bring in others’ changes before pushing.</p>' });
+
+Q({ cp: 'vcs', type: 'mcq', diff: 'moderate', q: 'You ran <code>git add secrets.env</code> by mistake. Nothing is committed yet. Which command removes it from the staging area but keeps the file on disk?', opts: ['git reset HEAD secrets.env', 'git push secrets.env', 'git log secrets.env', 'git commit secrets.env'], ans: 0,
+  why: ['Correct: unstages and keeps your edits.', 'push uploads commits; it does not touch staging.', 'log shows history.', 'That would commit it.'], sol: 'Unstage → git reset HEAD &lt;file&gt;.' });
 
 /* ---------------- 7.3 Fault / error / failure ---------------- */
 C({ id: 'fault-error-failure', week: 7, title: 'Fault, error, failure and the debugging process', pri: 'High', prereq: ['testing-levels'],
